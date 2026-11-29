@@ -2,6 +2,7 @@ import "./globals.css";
 import { Suspense } from "react";
 import ThemeToggle from "./ThemeToggle";
 import HeaderSearch from "./HeaderSearch";
+import AffiliatePopup from "./AffiliatePopup";
 
 export const metadata = {
   metadataBase: new URL("https://amar-khata-web-iota.vercel.app"),
@@ -100,6 +101,7 @@ export default function RootLayout({ children }) {
         </header>
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">{children}</main>
+        <AffiliatePopup />
 
         <footer style={{ borderTop: "1px solid var(--line)", background: "var(--surface)" }}>
           <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-3 flex items-center justify-center gap-x-5 gap-y-2 flex-wrap text-xs font-semibold">
