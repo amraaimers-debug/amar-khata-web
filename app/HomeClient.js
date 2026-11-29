@@ -5,6 +5,7 @@ import { supabase, getVisitorId } from "../lib/supabase";
 import ShareButton from "./ShareButton";
 import QuoteImageButton from "./QuoteImageButton";
 import AdSlot from "./AdSlot";
+import AffiliateAd from "./AffiliateAd";
 import { typeColorVar, typeIconPath, ALL_TYPES } from "./typeColors";
 import { stripMarkdown } from "./MarkdownText";
 
@@ -234,6 +235,7 @@ export default function HomeClient({ initialPosts, recentComments, avatarUrl }) 
         </div>
 
         <aside className="w-full md:w-[270px] flex-none flex flex-col gap-5">
+          <AffiliateAd compact />
           <div className="rounded-lg p-5" style={{ border: "1px solid var(--line)", background: "var(--surface)" }}>
             <div className="text-xs font-bold uppercase mb-3" style={{ color: "var(--muted)" }}>জনপ্রিয় লেখা</div>
             {popular.map((p, i) => (
