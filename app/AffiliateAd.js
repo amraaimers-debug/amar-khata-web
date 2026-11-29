@@ -2,7 +2,14 @@ import { affiliateConfig } from "../lib/affiliate";
 
 function Creative({ compact = false }) {
   if (affiliateConfig.image) {
-    return <img src={affiliateConfig.image} alt={affiliateConfig.label} className={`w-full object-cover ${compact ? "max-h-40" : "max-h-56"}`} />;
+    return (
+      <img
+        src={affiliateConfig.image}
+        alt={affiliateConfig.label}
+        className="block w-full h-auto object-contain"
+        style={{ maxHeight: compact ? "10rem" : "50vh" }}
+      />
+    );
   }
 
   return (
