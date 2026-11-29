@@ -50,6 +50,17 @@ git push -u origin main
 4. **Deploy** চাপুন। কয়েক মিনিটে একটা লাইভ লিংক পেয়ে যাবেন (যেমন `amar-khata-web.vercel.app`)।
 5. পরে চাইলে Vercel-এর Settings থেকে নিজের ডোমেইনও (যেমন amarkhata.com) যোগ করতে পারবেন।
 
+## অ্যাফিলিয়েট ব্যানার ও পপ-আপ সেটআপ
+`.env.local` ফাইলে নিচের তিনটি মান দিন। একই নাম Vercel-এর Environment Variables-এও যোগ করুন।
+
+```env
+NEXT_PUBLIC_AFFILIATE_URL=https://আপনার-আসল-অ্যাফিলিয়েট-লিংক
+NEXT_PUBLIC_AFFILIATE_IMAGE=/affiliate-banner.jpg
+NEXT_PUBLIC_AFFILIATE_LABEL=আপনার ব্যানারের শিরোনাম
+```
+
+`NEXT_PUBLIC_AFFILIATE_URL`-এ আপনার অ্যাফিলিয়েট ড্যাশবোর্ডের আসল tracking link এবং `NEXT_PUBLIC_AFFILIATE_IMAGE`-এ `public` ফোল্ডারের ব্যানারের path (যেমন `public/affiliate-banner.jpg` হলে `/affiliate-banner.jpg`) বসান। ছবিটি repo-তে যোগ না করা পর্যন্ত ব্যানারে placeholder দেখা যাবে; কোনো অ্যাফিলিয়েট লিংক নিজে থেকে বসানো নেই। ব্যানারটি হোমপেজের ডান পাশের অংশে থাকবে এবং সাইটে ঢোকার পর পপ-আপে দেখাবে। পপ-আপ বন্ধ করলে একই ব্রাউজার ট্যাবে সেশন শেষ না হওয়া পর্যন্ত আর দেখাবে না।
+
 ## এখন যা যা কাজ করে
 - হোমপেজে সব লেখা দেখা যায় (Supabase থেকে সরাসরি আসে)
 - প্রতিটা লেখায় ঢুকে সম্পূর্ণ পড়া, লাইক দেওয়া, মন্তব্য করা যায় — সব ডেটাবেজে স্থায়ীভাবে জমা থাকে
