@@ -51,15 +51,11 @@ git push -u origin main
 5. পরে চাইলে Vercel-এর Settings থেকে নিজের ডোমেইনও (যেমন amarkhata.com) যোগ করতে পারবেন।
 
 ## অ্যাফিলিয়েট ব্যানার ও পপ-আপ সেটআপ
-`.env.local` ফাইলে নিচের তিনটি মান দিন। একই নাম Vercel-এর Environment Variables-এও যোগ করুন।
+এখন থেকে অ্যাডমিন `/settings` পেজে লগইন করে ব্যানার ছবি ও affiliate link বদলে **অ্যাফিলিয়েট সেটিংস সংরক্ষণ করুন** চাপতে পারবেন। ছবি ও লিংক Supabase-এ সংরক্ষিত হবে; প্রতিবার বদলাতে কোড বা Vercel-এর Environment Variables সম্পাদনা করতে হবে না।
 
-```env
-NEXT_PUBLIC_AFFILIATE_URL=https://আপনার-আসল-অ্যাফিলিয়েট-লিংক
-NEXT_PUBLIC_AFFILIATE_IMAGE=/affiliate-banner.jpg
-NEXT_PUBLIC_AFFILIATE_LABEL=আপনার ব্যানারের শিরোনাম
-```
+**একবারের সেটআপ:** Supabase Dashboard → SQL Editor-এ `supabase-affiliate-settings.sql` ফাইলের SQL চালান। তারপর সাইটের `/settings` পেজে লগইন করে ছবি ও লিংক দিন। পরিবর্তনের UI নতুন হলে এই code update GitHub-এ push করে Vercel deploy হওয়া পর্যন্ত অপেক্ষা করুন।
 
-`NEXT_PUBLIC_AFFILIATE_URL`-এ আপনার অ্যাফিলিয়েট ড্যাশবোর্ডের আসল tracking link এবং `NEXT_PUBLIC_AFFILIATE_IMAGE`-এ `public` ফোল্ডারের ব্যানারের path (যেমন `public/affiliate-banner.jpg` হলে `/affiliate-banner.jpg`) বসান। ছবিটি repo-তে যোগ না করা পর্যন্ত ব্যানারে placeholder দেখা যাবে; কোনো অ্যাফিলিয়েট লিংক নিজে থেকে বসানো নেই। ব্যানারটি হোমপেজের ডান পাশের অংশে থাকবে এবং সাইটে ঢোকার পর পপ-আপে দেখাবে। পপ-আপ বন্ধ করলে একই ব্রাউজার ট্যাবে সেশন শেষ না হওয়া পর্যন্ত আর দেখাবে না।
+ব্যানারটি হোমপেজের ডান পাশের অংশে থাকবে এবং সাইটে ঢোকার পর পপ-আপে দেখাবে। পপ-আপ বন্ধ করলে একই ব্রাউজার সেশনে আর দেখাবে না।
 
 ## এখন যা যা কাজ করে
 - হোমপেজে সব লেখা দেখা যায় (Supabase থেকে সরাসরি আসে)

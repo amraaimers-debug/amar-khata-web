@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { affiliateConfig } from "../../lib/affiliate";
 
 const PREVIEW = 280; // ক্রপ প্রিভিউ বক্সের সাইজ (px)
 const OUTPUT = 500; // চূড়ান্ত সংরক্ষিত ছবির সাইজ (px)
@@ -10,6 +11,13 @@ export default function SettingsPage() {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState("");
+  const [affiliateUrl, setAffiliateUrl] = useState("");
+  const [affiliateLabel, setAffiliateLabel] = useState("১০ মিনিট স্কুলের কোর্স দেখুন");
+  const [affiliateImageUrl, setAffiliateImageUrl] = useState("");
+  const [affiliateImageFile, setAffiliateImageFile] = useState(null);
+  const [affiliateSaving, setAffiliateSaving] = useState(false);
+  const [affiliateStatus, setAffiliateStatus] = useState("");
+  const [affiliateLocalPreview, setAffiliateLocalPreview] = useState("");
 
   // ক্রপার স্টেট
   const [pickedImage, setPickedImage] = useState(null); // HTMLImageElement
@@ -24,10 +32,25 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    supabase.from("site_settings").select("avatar_url").eq("id", 1).single().then(({ data }) => {
-      if (data) setAvatarUrl(data.avatar_url);
+    supabase.from("site_settings").select("avatar_url,affiliate_url,affiliate_image_url,affiliate_label").eq("id", 1).single().then(({ data }) => {
+      if (data) {
+        setAvatarUrl(data.avatar_url);
+        setAffiliateUrl(data.affiliate_url || affiliateConfig.url);
+        setAffiliateImageUrl(data.affiliate_image_url || affiliateConfig.image);
+        setAffiliateLabel(data.affiliate_label || affiliateConfig.label);
+      }
     });
   }, []);
+
+  useEffect(() => {
+    if (!affiliateImageFile) {
+      setAffiliateLocalPreview("");
+      return;
+    }
+    const previewUrl = URL.createObjectURL(affiliateImageFile);
+    setAffiliateLocalPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [affiliateImageFile]);
 
   if (session === undefined) return <p>লোড হচ্ছে...</p>;
 
@@ -129,6 +152,46 @@ export default function SettingsPage() {
     }, "image/png");
   }
 
+  async function saveAffiliateSettings(event) {
+    event.preventDefault();
+    setAffiliateSaving(true);
+    setAffiliateStatus("অ্যাফিলিয়েট সেটিংস সংরক্ষণ হচ্ছে...");
+
+    let nextImageUrl = affiliateImageUrl;
+    if (affiliateImageFile) {
+      const extension = affiliateImageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `affiliate-banner-${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("site-assets").upload(filePath, affiliateImageFile, {
+        contentType: affiliateImageFile.type,
+        cacheControl: "3600",
+      });
+      if (uploadError) {
+        setAffiliateStatus("ছবি আপলোড হয়নি: " + uploadError.message);
+        setAffiliateSaving(false);
+        return;
+      }
+      nextImageUrl = supabase.storage.from("site-assets").getPublicUrl(filePath).data.publicUrl;
+    }
+
+    const { error } = await supabase
+      .from("site_settings")
+      .update({
+        affiliate_url: affiliateUrl.trim(),
+        affiliate_image_url: nextImageUrl,
+        affiliate_label: affiliateLabel.trim(),
+      })
+      .eq("id", 1);
+
+    if (error) {
+      setAffiliateStatus("সেটিংস সংরক্ষণ হয়নি: " + error.message);
+    } else {
+      setAffiliateImageUrl(nextImageUrl);
+      setAffiliateImageFile(null);
+      setAffiliateStatus("অ্যাফিলিয়েট বিজ্ঞাপন আপডেট হয়েছে!");
+    }
+    setAffiliateSaving(false);
+  }
+
   // --- ক্রপার UI ---
   if (pickedImage) {
     const drawW = pickedImage.width * baseScale * zoom;
@@ -207,7 +270,8 @@ export default function SettingsPage() {
 
   // --- সাধারণ প্রোফাইল ভিউ ---
   return (
-    <div className="max-w-sm mx-auto text-center">
+    <div className="max-w-2xl mx-auto">
+      <section className="max-w-sm mx-auto text-center">
       <h1 className="font-display text-3xl mb-6">প্রোফাইল ছবি</h1>
 
       {avatarUrl ? (
@@ -235,6 +299,61 @@ export default function SettingsPage() {
       </label>
 
       {status && <p className="text-sm mt-4" style={{ color: "var(--muted)" }}>{status}</p>}
+      </section>
+
+      <section className="mt-10 rounded-xl p-5 sm:p-6" style={{ border: "1px solid var(--line)", background: "var(--surface)" }}>
+        <h2 className="font-display text-2xl mb-2">অ্যাফিলিয়েট বিজ্ঞাপন</h2>
+        <p className="text-sm mb-5" style={{ color: "var(--muted)" }}>এখানে ছবি ও লিংক বদলালে সাইটে নিজে থেকেই আপডেট হবে।</p>
+        {(affiliateImageFile || affiliateImageUrl) && (
+          <img
+            src={affiliateLocalPreview || affiliateImageUrl}
+            alt="অ্যাফিলিয়েট ব্যানার প্রিভিউ"
+            className="w-full max-h-64 object-contain rounded-md mb-5"
+          />
+        )}
+        <form onSubmit={saveAffiliateSettings} className="flex flex-col gap-4">
+          <label className="text-sm font-semibold">
+            অ্যাফিলিয়েট লিংক
+            <input
+              type="url"
+              value={affiliateUrl}
+              onChange={(e) => setAffiliateUrl(e.target.value)}
+              placeholder="https://আপনার-অ্যাফিলিয়েট-লিংক"
+              className="mt-1 w-full rounded-md border px-3 py-2 font-normal"
+              style={{ borderColor: "var(--line)", background: "var(--paper)", color: "var(--ink)" }}
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            ব্যানারের শিরোনাম
+            <input
+              type="text"
+              value={affiliateLabel}
+              onChange={(e) => setAffiliateLabel(e.target.value)}
+              className="mt-1 w-full rounded-md border px-3 py-2 font-normal"
+              style={{ borderColor: "var(--line)", background: "var(--paper)", color: "var(--ink)" }}
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            ব্যানার ছবি
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={(e) => setAffiliateImageFile(e.target.files?.[0] || null)}
+              className="mt-1 block w-full text-sm font-normal"
+            />
+            <span className="block text-xs font-normal mt-1" style={{ color: "var(--muted)" }}>JPG, PNG, WebP বা GIF · সর্বোচ্চ ১০ MB</span>
+          </label>
+          <button
+            type="submit"
+            disabled={affiliateSaving}
+            className="self-start rounded-md px-5 py-2.5 font-semibold"
+            style={{ background: "var(--maroon)", color: "#fff", opacity: affiliateSaving ? 0.6 : 1 }}
+          >
+            {affiliateSaving ? "সংরক্ষণ হচ্ছে..." : "অ্যাফিলিয়েট সেটিংস সংরক্ষণ করুন"}
+          </button>
+        </form>
+        {affiliateStatus && <p className="text-sm mt-4" style={{ color: "var(--muted)" }}>{affiliateStatus}</p>}
+      </section>
     </div>
   );
 }
